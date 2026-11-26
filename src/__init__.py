@@ -1,4 +1,4 @@
-"""Pacote principal do chatbot ELIZA ENEM — Mentora de Estudos."""
+"""Pacote principal da ATENA — Mentora de Estudos para o ENEM (inspirada no ELIZA)."""
 
 from src.eliza import Eliza, MatchResult
 

@@ -1,4 +1,4 @@
-"""Suíte de testes automatizados para a ELIZA ENEM — Mentora de Estudos.
+"""Suíte de testes automatizados para a ATENA — Mentora de Estudos para o ENEM.
 
 Cobre:
 - Normalização e limpeza de strings preservando acentuação do português.
@@ -163,7 +163,7 @@ class TestEnemRulesAndPriority(unittest.TestCase):
     def test_greeting_only_matches_standalone_greeting(self) -> None:
         bot = Eliza(rng=random.Random(42))
         self.assertEqual(bot.analyze("Olá!").rule_name, "saudacao")
-        self.assertEqual(bot.analyze("Bom dia, Eliza ENEM!").rule_name, "saudacao")
+        self.assertEqual(bot.analyze("Bom dia, Atena!").rule_name, "saudacao")
         # Saudação seguida de dúvida real deve acionar o tema do ENEM.
         self.assertEqual(
             bot.analyze("Olá, quero melhorar meu cronograma de estudos").rule_name,
@@ -254,7 +254,7 @@ class TestElizaEnemEngineAndChatFlow(unittest.TestCase):
         )
 
         joined = "\n".join(outputs)
-        self.assertIn("ELIZA ENEM", joined)
+        self.assertIn("ATENA", joined)
         self.assertTrue(
             any(farewell in outputs[-1] for farewell in FAREWELL_RESPONSES)
         )

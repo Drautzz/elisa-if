@@ -1,4 +1,4 @@
-"""Regras de correspondência e heurísticas da ELIZA ENEM — Mentora de Estudos.
+"""Regras de correspondência e heurísticas da ATENA — Mentora de Estudos para o ENEM.
 
 Este módulo adapta o algoritmo clássico *SCRIPT* de Joseph Weizenbaum (1966)
 para o domínio de **mentoria e orientação de estudos focada no ENEM (Exame
@@ -63,7 +63,7 @@ RULES: tuple[Rule, ...] = (
         keywords=("olá", "oi", "bom dia", "boa tarde", "boa noite"),
         pattern=_compile(
             r"^(?:ol[aá]|oi+|e\s+a[ií]|bom\s+dia|boa\s+tarde|boa\s+noite|"
-            r"salve|hey|hello|tudo\s+bem)(?:\s+eliza(?:\s+enem)?)?$"
+            r"salve|hey|hello|tudo\s+bem)(?:\s+(?:atena|eliza|elisa))?$"
         ),
         responses=(
             "Olá! Que bom ver você por aqui. Qual é a sua meta ou maior dúvida nos estudos para o ENEM hoje?",

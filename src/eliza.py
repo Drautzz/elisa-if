@@ -75,7 +75,7 @@ class MatchResult:
 
 
 class Eliza:
-    """Motor de conversação da ELIZA ENEM — Mentora e Orientadora de Estudos."""
+    """Motor de conversação da ATENA — Mentora de Estudos para o ENEM."""
 
     def __init__(
         self,
@@ -241,7 +241,7 @@ def _format_label(label: str, color: str, use_color: bool) -> str:
 def _format_banner(use_color: bool) -> str:
     """Constrói o cabeçalho de boas-vindas e instruções iniciais da CLI."""
     border = "=" * 70
-    title = "  ELIZA ENEM — Mentora e Orientadora de Estudos (Estilo Weizenbaum)"
+    title = "  ATENA — Mentora de Estudos para o ENEM (Inspirada no ELIZA)"
     subtitle = (
         "  Converse sobre Redação, áreas do ENEM, TRI, simulados, cronograma\n"
         "  ou bloqueios de estudo. Usa regex, prioridade e reflexão de pronomes."
@@ -287,13 +287,13 @@ def run_chat(
         else use_color
     )
 
-    eliza_label = _format_label("ELIZA ENEM >", _ANSI_CYAN, color_enabled)
-    user_label = _format_label("Estudante  >", _ANSI_GREEN, color_enabled)
+    eliza_label = _format_label("ATENA     >", _ANSI_CYAN, color_enabled)
+    user_label = _format_label("Estudante >", _ANSI_GREEN, color_enabled)
 
     output_fn(_format_banner(color_enabled))
     output_fn(
-        f"\n{eliza_label} Olá! Eu sou a ELIZA ENEM, sua mentora de estudos. "
-        "Qual é o seu maior foco ou desafio na preparação para o ENEM hoje?\n"
+        f"\n{eliza_label} Olá! Eu sou a ATENA, sua mentora de estudos para o ENEM. "
+        "Qual é o seu maior foco ou desafio na preparação hoje?\n"
     )
 
     while True:

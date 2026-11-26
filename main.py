@@ -1,4 +1,4 @@
-"""Ponto de entrada da aplicação CLI ELIZA ENEM — Mentora de Estudos.
+"""Ponto de entrada da aplicação CLI ATENA — Mentora de Estudos para o ENEM.
 
 Execute no terminal com:
     python main.py
@@ -26,7 +26,7 @@ def _configure_utf8_io() -> None:
 
 
 def main() -> int:
-    """Inicializa a interface de terminal e executa o loop da ELIZA ENEM."""
+    """Inicializa a interface de terminal e executa o loop da ATENA."""
     _configure_utf8_io()
     bot = Eliza()
     run_chat(eliza=bot)

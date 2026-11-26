@@ -1,6 +1,6 @@
-# ELIZA ENEM — Mentora e Orientadora de Estudos em Python
+# ATENA — Mentora de Estudos para o ENEM em Python
 
-Aplicação de linha de comando (CLI) em Python puro inspirada no chatbot clássico **ELIZA**, de **Joseph Weizenbaum** (MIT, 1966), adaptada para atuar como uma **Mentora e Orientadora de Estudos focada no ENEM (Exame Nacional do Ensino Médio)**.
+Aplicação de linha de comando (CLI) em Python puro inspirada no chatbot clássico **ELIZA**, de **Joseph Weizenbaum** (MIT, 1966), projetada como **ATENA — Mentora e Orientadora de Estudos focada no ENEM (Exame Nacional do Ensino Médio)**.
 
 O projeto aplica **reconhecimento de padrões com expressões regulares**, **prioridade de palavras-chave**, **reflexão/inversão de pronomes e verbos em passada única**, **memória conversacional** e **heurísticas de orientação de estudos** — utilizando exclusivamente a **biblioteca padrão do Python**, sem dependências externas.
 
@@ -68,34 +68,34 @@ python -m unittest discover -s tests -v
 
 ```text
 ======================================================================
-  ELIZA ENEM — Mentora e Orientadora de Estudos (Estilo Weizenbaum)
+  ATENA — Mentora de Estudos para o ENEM (Inspirada no ELIZA)
   Converse sobre Redação, áreas do ENEM, TRI, simulados, cronograma
   ou bloqueios de estudo. Usa regex, prioridade e reflexão de pronomes.
   Comandos para encerrar: sair | tchau | exit | quit | Ctrl+C
 ======================================================================
 
-ELIZA ENEM > Olá! Eu sou a ELIZA ENEM, sua mentora de estudos. Qual é o seu maior foco ou desafio na preparação para o ENEM hoje?
+ATENA     > Olá! Eu sou a ATENA, sua mentora de estudos para o ENEM. Qual é o seu maior foco ou desafio na preparação hoje?
 
-Estudante  > Olá!
-ELIZA ENEM > Olá! Que bom ver você por aqui. Qual é a sua meta ou maior dúvida nos estudos para o ENEM hoje?
+Estudante > Olá!
+ATENA     > Olá! Que bom ver você por aqui. Qual é a sua meta ou maior dúvida nos estudos para o ENEM hoje?
 
-Estudante  > Eu não consigo fazer a conclusão da minha redação.
-ELIZA ENEM > Por que você acha que não consegue fazer a conclusão da sua redação?
+Estudante > Eu não consigo fazer a conclusão da minha redação.
+ATENA     > Por que você acha que não consegue fazer a conclusão da sua redação?
 
-Estudante  > Fico inseguro sobre os 5 elementos da proposta de intervenção.
-ELIZA ENEM > Na Competência 5, a proposta de intervenção precisa dos 5 elementos: agente, ação, meio/modo, efeito e detalhamento. Qual deles você costuma esquecer na conclusão?
+Estudante > Fico inseguro sobre os 5 elementos da proposta de intervenção.
+ATENA     > Na Competência 5, a proposta de intervenção precisa dos 5 elementos: agente, ação, meio/modo, efeito e detalhamento. Qual deles você costuma esquecer na conclusão?
 
-Estudante  > Também estou errando questões fáceis de Matemática por causa da TRI.
-ELIZA ENEM > A TRI (Teoria de Resposta ao Item) valoriza muito a coerência pedagógica: acertar as questões fáceis e médias protege sua nota! Você costuma pular questões muito longas ou difíceis na primeira leitura?
+Estudante > Também estou errando questões fáceis de Matemática por causa da TRI.
+ATENA     > A TRI (Teoria de Resposta ao Item) valoriza muito a coerência pedagógica: acertar as questões fáceis e médias protege sua nota! Você costuma pular questões muito longas ou difíceis na primeira leitura?
 
-Estudante  > Estou procrastinando muito com o celular quando vou montar meu cronograma.
-ELIZA ENEM > A procrastinação geralmente aparece quando a tarefa parece grande ou desconfortável demais. O que você costuma fazer quando evita começar a estudar?
+Estudante > Estou procrastinando muito com o celular quando vou montar meu cronograma.
+ATENA     > A procrastinação geralmente aparece quando a tarefa parece grande ou desconfortável demais. O que você costuma fazer quando evita começar a estudar?
 
-Estudante  > Hoje choveu o dia inteiro aqui.
-ELIZA ENEM > Há pouco você comentou que não consegue fazer a conclusão da sua redação. Já pensou em uma estratégia específica para destravar isso nesta semana?
+Estudante > Hoje choveu o dia inteiro aqui.
+ATENA     > Há pouco você comentou que não consegue fazer a conclusão da sua redação. Já pensou em uma estratégia específica para destravar isso nesta semana?
 
-Estudante  > tchau
-ELIZA ENEM > Ótima conversa! Bons estudos, mantenha a constância e conte comigo sempre que precisar ajustar sua rota para o ENEM!
+Estudante > tchau
+ATENA     > Ótima conversa! Bons estudos, mantenha a constância e conte comigo sempre que precisar ajustar sua rota para o ENEM!
 ```
 
 ---

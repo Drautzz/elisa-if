@@ -45,7 +45,7 @@ def _compile(pattern: str) -> re.Pattern[str]:
     return re.compile(pattern, flags=re.IGNORECASE | re.UNICODE)
 
 
-# Nossas 41 regras voltadas para alta performance no ENEM.
+# Nossas 45 regras voltadas para alta performance no ENEM.
 # Mesmo organizadas por blocos aqui embaixo, o motor ordena tudo por `priority`
 # na hora que a ATENA é inicializada.
 RULES: tuple[Rule, ...] = (
@@ -105,6 +105,7 @@ RULES: tuple[Rule, ...] = (
             "Voltando naquele ponto: antes você falou que não entende {0}. Já separou um bloco de estudo ativo na base desse assunto?",
         ),
     ),
+    # Pedido direto de ajuda: captura o tema exato que o aluno citou para responder em cima dele.
     Rule(
         name="preciso_de_ajuda",
         priority=92,
@@ -338,6 +339,7 @@ RULES: tuple[Rule, ...] = (
     # Tópicos específicos de Matemática (como análise combinatória, geometria,
     # probabilidade) entram antes da regra geral para responder em cima do assunto.
     # ------------------------------------------------------------------
+    # Combinatória ganhou regra própria porque cai muito e o pessoal costuma travar nas fórmulas.
     Rule(
         name="matematica_combinatoria",
         priority=85,
@@ -356,6 +358,7 @@ RULES: tuple[Rule, ...] = (
             "Voltando para Análise Combinatória: já separou 5 questões fáceis de contagem do ENEM para fazer usando só raciocínio lógico?",
         ),
     ),
+    # Captura outros temas clássicos de Matemática pelo nome para não devolver resposta genérica.
     Rule(
         name="matematica_topico",
         priority=85,
@@ -662,6 +665,7 @@ RULES: tuple[Rule, ...] = (
     # BLOCO 7: Padrões mais amplos e respostas curtas (15 - 58)
     # Só entram em cena se nenhum tema específico do ENEM tiver casado antes.
     # ------------------------------------------------------------------
+    # Quando o estudante responde que a base "não vai bem" ou "tá ruim", acolhemos e já puxamos plano de base.
     Rule(
         name="base_fraca_desempenho",
         priority=60,

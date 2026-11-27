@@ -106,6 +106,25 @@ RULES: tuple[Rule, ...] = (
         ),
     ),
     Rule(
+        name="preciso_de_ajuda",
+        priority=92,
+        keywords=("preciso de ajuda", "me ajuda", "ajuda com", "ajuda em"),
+        pattern=_compile(
+            r"(?:\beu\s+)?(?:preciso\s+de\s+ajuda|me\s+ajud[ae]|quero\s+ajuda|ajuda)\s+"
+            r"(?:com|em|para|na|no|nas|nos)\s+(.+)"
+        ),
+        responses=(
+            "Fechou, vamos atacar {0} na raiz! Em {0}, você está travando mais na base teórica ou na hora de resolver questões do ENEM?",
+            "Bora destravar {0} agora! Me diz sem rodeio: qual parte exata de {0} faz você errar nas provas?",
+            "Show, foco total em {0}! Você já tentou resolver questões fáceis de provas antigas sobre {0} para ver onde o raciocínio quebra?",
+            "Papo reto sobre {0}: você está tentando entender a lógica de verdade ou só decorando fórmula pronta?",
+        ),
+        memorize=True,
+        memory_templates=(
+            "Sobre {0} que você trouxe para a mesa: já separou uma bateria de questões do ENEM só disso para treinar hoje?",
+        ),
+    ),
+    Rule(
         name="tenho_dificuldade",
         priority=91,
         keywords=("tenho dificuldade", "dificuldade em", "dificuldade com"),
@@ -315,19 +334,52 @@ RULES: tuple[Rule, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
-    # BLOCO 4: As 4 grandes áreas do conhecimento cobradas no ENEM (84)
-    # Matemática, Natureza, Humanas e Linguagens.
+    # BLOCO 4: As 4 grandes áreas do conhecimento cobradas no ENEM (84 - 85)
+    # Tópicos específicos de Matemática (como análise combinatória, geometria,
+    # probabilidade) entram antes da regra geral para responder em cima do assunto.
     # ------------------------------------------------------------------
+    Rule(
+        name="matematica_combinatoria",
+        priority=85,
+        keywords=("análise combinatória", "combinatória", "permutação", "arranjo", "combinação"),
+        pattern=_compile(
+            r"\b(?:an[aá]lise\s+combinat[oó]ria|combinat[oó]ria|"
+            r"permuta[cç][aã]o|arranjo|combina[cç][aã]o|princ[ií]pio\s+multiplicativo|fatorial)\b"
+        ),
+        responses=(
+            "Análise Combinatória no ENEM é puro raciocínio lógico! Esquece decorar fórmula cega: primeiro domina o princípio multiplicativo e a diferença entre quando a ordem importa ou não. Onde você mais trava nisso?",
+            "Boa escolha — Combinatória derruba muita gente porque tentam adivinhar fórmula sem entender o problema! Você consegue montar os tracinhos das possibilidades antes de pensar em arranjo ou combinação?",
+            "Papo reto em Análise Combinatória: começa pelas questões fáceis de contagem direta das provas antigas do ENEM e só depois sobe o nível. Sua base de contagem básica está firme ou ainda confunde?",
+        ),
+        memorize=True,
+        memory_templates=(
+            "Voltando para Análise Combinatória: já separou 5 questões fáceis de contagem do ENEM para fazer usando só raciocínio lógico?",
+        ),
+    ),
+    Rule(
+        name="matematica_topico",
+        priority=85,
+        keywords=("geometria", "porcentagem", "probabilidade", "função", "regra de três", "estatística"),
+        pattern=_compile(
+            r"\b(porcentagem|regra\s+de\s+tr[eê]s|raz[aã]o\s+e\s+propor[cç][aã]o|"
+            r"geometria(?:\s+plana|\s+espacial)?|fun[cç][aã]o|fun[cç][oõ]es|"
+            r"probabilidade|estat[ií]stica|gr[aá]ficos?|logaritmo|trigonometria|equa[cç][aã]o)\b"
+        ),
+        responses=(
+            "Ótimo foco em {0} — esse assunto cai TODO ano no ENEM! Em {0}, seu maior erro tem sido interpretar o enunciado ou executar as contas?",
+            "Para dominar {0} no ENEM, o caminho é entender o conceito na raiz e fazer bateria de provas antigas. Como está seu índice de acertos em {0} hoje?",
+            "Papo reto sobre {0}: você já montou um caderno de erros só com os padrões de questão que o ENEM repete nesse tema?",
+        ),
+        memorize=True,
+        memory_templates=(
+            "Sobre {0}: já definiu sua lista de questões antigas do ENEM para treinar esse assunto hoje?",
+        ),
+    ),
     Rule(
         name="matematica",
         priority=84,
-        keywords=("matemática", "exatas", "geometria", "porcentagem", "probabilidade", "função"),
-        pattern=_compile(
-            r"\b(?:matem[aá]tica|exatas|porcentagem|regra\s+de\s+tr[eê]s|"
-            r"raz[aã]o\s+e\s+propor[cç][aã]o|geometria|fun[cç][aã]o|fun[cç][oõ]es|"
-            r"probabilidade|estat[ií]stica|an[aá]lise\s+combinat[oó]ria|gr[aá]ficos?|"
-            r"logaritmo|trigonometria|equa[cç][aã]o|c[aá]lculos?)\b"
-        ),
+        keywords=("matemática", "exatas", "cálculos"),
+        pattern=_compile(r"\b(?:matem[aá]tica|exatas|c[aá]lculos?)\b"),
         responses=(
             "Matemática é o motor da nota no ENEM — quem domina Matemática básica (razão, proporção, porcentagem, geometria e gráficos) já sai na frente de muita gente! Como está sua base nisso?",
             "Papo reto em Matemática: você está errando porque não entende o enunciado ou porque tropeça em conta básica e falta de prática?",
@@ -336,7 +388,7 @@ RULES: tuple[Rule, ...] = (
         ),
         memorize=True,
         memory_templates=(
-            "Mais cedo falamos de Matemática. Já separou a lista de questões de hoje para afiar esse ponto?",
+            "Sobre Matemática: já separou a lista de questões de hoje para afiar sua base?",
         ),
     ),
     Rule(
@@ -611,6 +663,21 @@ RULES: tuple[Rule, ...] = (
     # Só entram em cena se nenhum tema específico do ENEM tiver casado antes.
     # ------------------------------------------------------------------
     Rule(
+        name="base_fraca_desempenho",
+        priority=60,
+        keywords=("não vai bem", "vai mal", "tá ruim", "fraca", "péssima", "horrível"),
+        pattern=_compile(
+            r"\b(?:n[aã]o\s+vai\s+bem|vai\s+mal|t[aá]\s+ruim|est[aá]\s+ruim|"
+            r"muito\s+ruim|p[eé]ssim[oa]|horr[ií]vel|frac[oa]|n[aã]o\s+t[aá]\s+bo[am]|"
+            r"n[aã]o\s+est[aá]\s+bo[am]|mal\s+demais|zero\s+base)\b"
+        ),
+        responses=(
+            "Beleza, reconhecer que a base não está boa é o primeiro passo de quem evolui! Não pula para questão difícil: começa hoje por 10 questões fáceis de provas antigas, corrigindo cada erro passo a passo. Topa começar assim?",
+            "Sem drama — se não vai bem agora, é porque faltou construir a base com calma! Que tal voltar uma aula de fundamento e testar logo em seguida com 5 exercícios simples?",
+            "Papo reto: quando um assunto vai mal, o erro mais comum é insistir em aula passiva. Pega a teoria essencial em 20 minutos e parte direto para questões básicas resolvidas!",
+        ),
+    ),
+    Rule(
         name="eu_estou",
         priority=58,
         keywords=("eu estou", "estou", "tô"),
@@ -713,9 +780,9 @@ RULES: tuple[Rule, ...] = (
             r"concordo|[eé]\s+verdade|pois\s+[eé]|isso\s+mesmo|uhum)$"
         ),
         responses=(
-            "Show! Então sem enrolar: qual é a primeira ação concreta que você vai executar hoje?",
-            "Fechado! Agora detalha para mim como você vai colocar isso na rotina sem falhar.",
-            "É isso! Qual matéria ou bloco de questões você vai atacar primeiro?",
+            "Show! Então sem enrolar: bota o cronômetro para rodar e vai para a execução hoje mesmo. Qual vai ser o primeiro exercício que você vai encarar?",
+            "Fechado! Execução hoje vale mais que plano perfeito amanhã. Se travar em algum detalhe ou conceito, me manda aqui qual é!",
+            "É isso aí! Disciplina ligada — bora transformar isso em acertos na prática. Tem mais alguma trava que você quer destravar antes de começar?",
         ),
     ),
     Rule(

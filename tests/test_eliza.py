@@ -138,6 +138,7 @@ class TestEnemRulesAndPriority(unittest.TestCase):
             # Bloqueios diretos com captura vencem menções amplas
             ("Eu não consigo fazer a conclusão da minha redação", "nao_consigo"),
             ("Eu não entendo a fórmula de estequiometria", "nao_entendo"),
+            ("Preciso de ajuda com analise combinatoria", "preciso_de_ajuda"),
             ("Eu tenho dificuldade em matemática básica", "tenho_dificuldade"),
             # Redação (assuntos específicos vencem "redação" genérico e "eu estou")
             ("Estou em dúvida sobre a proposta de intervenção na minha redação", "redacao_intervencao"),
@@ -151,12 +152,15 @@ class TestEnemRulesAndPriority(unittest.TestCase):
             ("Fico sem tempo no dia da prova para passar o gabarito", "gestao_tempo_prova"),
             ("Estou fazendo simulados e provas antigas todo sábado", "simulados_provas_antigas"),
             ("Preciso montar um cronograma de estudos realista", "cronograma_rotina"),
-            # As 4 grandes áreas do ENEM
-            ("Estou errando muito em Matemática e geometria", "matematica"),
+            # As 4 grandes áreas do ENEM (e subtemas específicos de Matemática)
+            ("analise combinatoria", "matematica_combinatoria"),
+            ("Estou errando muito em geometria plana", "matematica_topico"),
+            ("Estou errando muito em Matemática básica", "matematica"),
             ("Física e Química em Ciências da Natureza estão pesadas", "ciencias_natureza"),
             ("História e Geografia de Ciências Humanas são extensas", "ciencias_humanas"),
             ("Interpretação de texto em Linguagens me cansa", "linguagens"),
-            # Dificuldades, cansaço, foco e metas
+            # Dificuldades, cansaço, foco, base fraca e metas
+            ("nao vai bem", "base_fraca_desempenho"),
             ("Estou procrastinando muito no celular hoje", "procrastinacao"),
             ("Estou com muita ansiedade pré-prova e medo de dar branco", "ansiedade_pre_prova"),
             ("Estou muito cansado e exausto dessa rotina", "cansaco_estudos"),

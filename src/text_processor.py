@@ -1,21 +1,13 @@
-"""Processamento, normalização de texto e inversão de pronomes em português.
+"""Funções de limpeza de texto e inversão de pronomes/verbos em português.
 
-Este módulo implementa a etapa de pré-processamento e pós-processamento
-linguístico do chatbot ELIZA:
+Antes de tentar casar qualquer regra com a fala do estudante, a gente precisa
+dar uma boa "arrumada" na frase: passar para minúsculas, tirar pontuações
+sobrando e deixar os acentos do português intactos.
 
-1. **Normalização de texto (`normalize_text`)**:
-   - Aplica normalização Unicode NFC para padronizar caracteres acentuados.
-   - Converte o texto para minúsculas.
-   - Remove pontuação preservando acentos do português (á, é, í, ó, ú, â, ê, ô,
-     ã, õ, ç) e hífens internos em palavras compostas ou ênclises (ex.: "sinto-me").
-   - Elimina espaços duplicados e espaços nas extremidades.
-
-2. **Reflexão / Inversão de pronomes e verbos (`reflect`)**:
-   - Transforma trechos capturados da perspectiva do usuário (1ª pessoa) para a
-     perspectiva da resposta da ELIZA (2ª/3ª pessoa com "você") e vice-versa.
-   - Utiliza **varredura em passada única** com regex compilada e fronteiras de
-     palavra Unicode, garantindo que substituições encadeadas (como "eu" -> "você"
-     e "você" -> "eu") nunca se sobrescrevam erroneamente.
+E depois que uma regra captura um trecho do que a pessoa disse, entra a parte
+mais legal do estilo ELIZA: refletir pronomes e verbos ("eu" <-> "você",
+"minha" <-> "sua", "consigo" <-> "consegue") em uma passada só, para que a
+ATENA devolva a pergunta de um jeito natural e sem sobrescrever nada por engano.
 """
 
 from __future__ import annotations
@@ -23,10 +15,11 @@ from __future__ import annotations
 import re
 import unicodedata
 
-# Mapa bidirecional de reflexão de pronomes e conjugações verbais em português.
-# Cada chave mapeia para o termo refletido correspondente na perspectiva do interlocutor.
+# Tabela de trocas entre quem fala (estudante) e quem responde (ATENA).
+# A ideia é espelhar a frase nos dois sentidos: se o usuário fala de si ("eu", "minha"),
+# vira "você", "sua"; se ele fala da mentora ("você", "seu"), vira "eu", "meu".
 REFLECTIONS: dict[str, str] = {
-    # Pronomes pessoais e oblíquos
+    # Pronomes pessoais e oblíquos (incluindo "vc" e "voce" sem acento, bem comum em chat)
     "eu": "você",
     "você": "eu",
     "voce": "eu",
@@ -53,7 +46,7 @@ REFLECTIONS: dict[str, str] = {
     "tua": "minha",
     "teus": "meus",
     "tuas": "minhas",
-    # Verbos de ligação e auxiliares (1ª pessoa <-> 3ª pessoa / "você")
+    # Verbos de ligação e auxiliares (1ª pessoa <-> "você")
     "sou": "é",
     "é": "sou",
     "estou": "está",
@@ -74,7 +67,7 @@ REFLECTIONS: dict[str, str] = {
     "pode": "posso",
     "devo": "deve",
     "deve": "devo",
-    # Verbos comuns em contextos de conversa e terapia
+    # Verbos do dia a dia e da rotina de estudos para o ENEM
     "sinto": "sente",
     "sente": "sinto",
     "senti": "sentiu",
@@ -168,48 +161,42 @@ REFLECTIONS: dict[str, str] = {
     "fez": "fiz",
 }
 
-# Expressão regular para limpeza de pontuação:
-# Remove qualquer caractere que NÃO seja letra/dígito Unicode (\w), espaço (\s) ou hífen (-).
+# Pega tudo o que NÃO é letra/número (incluindo acentos, graças ao \w Unicode),
+# espaço ou hífen — é isso que vamos limpar da frase.
 _NON_WORD_RE = re.compile(r"[^\w\s-]", flags=re.UNICODE)
 
-# Remove hífens isolados ou nas bordas de palavras (mantém hífens internos, ex.: "sinto-me").
+# Limpa hífens soltos (" - " ou "--"), mas mantém hífens dentro de palavras
+# compostas ou pronomes ligados ao verbo, tipo "texto-base" e "sinto-me".
 _STRAY_HYPHEN_RE = re.compile(r"(?<!\w)-|-(?!\w)", flags=re.UNICODE)
 
-# Colapsa múltiplos espaços/quebras de linha em um único espaço.
+# Junta vários espaços, tabs ou quebras de linha em um espacinho só.
 _WHITESPACE_RE = re.compile(r"\s+", flags=re.UNICODE)
 
 
 def _build_reflection_pattern(mapping: dict[str, str]) -> re.Pattern[str]:
-    """Compila uma expressão regular única para substituição em passada única.
+    """Monta uma única regex com todas as palavras da tabela de reflexão.
 
-    As chaves são ordenadas da maior para a menor para garantir que expressões
-    compostas (como "com você") tenham prioridade sobre palavras isoladas ("você").
-    Os delimitadores ``(?<!\\w)`` e ``(?!\\w)`` funcionam corretamente com
-    caracteres acentuados do português em Python 3.
+    A gente ordena da chave maior para a menor para que expressões compostas
+    como "com você" sejam reconhecidas antes da palavra isolada "você".
+    Usar (?<!\\w) e (?!\\w) garante fronteira exata de palavra mesmo com acento.
     """
     sorted_keys = sorted(mapping.keys(), key=len, reverse=True)
     escaped = "|".join(re.escape(key) for key in sorted_keys)
     return re.compile(rf"(?<!\w)({escaped})(?!\w)", flags=re.IGNORECASE | re.UNICODE)
 
 
+# Já deixamos a regex compilada na carga do módulo para ficar bem rápida durante o chat.
 _REFLECTION_PATTERN = _build_reflection_pattern(REFLECTIONS)
 
 
 def normalize_text(text: str) -> str:
-    """Normaliza uma entrada de texto preservando a acentuação do português.
+    """Deixa a frase do usuário limpinha para o reconhecimento de padrões.
 
-    Passos executados:
-    1. Converte para forma canônica Unicode NFC (unifica acentos combinantes).
-    2. Converte todos os caracteres para minúsculas.
-    3. Substitui pontuação (ex.: ``!``, ``?``, ``.``, ``,``, ``;``, ``:``) por espaço,
-       mantendo letras acentuadas e hífens intra-palavra (ex.: ``sinto-me``).
-    4. Remove hífens soltos e colapsa espaços múltiplos em um único espaço.
-
-    Args:
-        text: Texto bruto digitado pelo usuário.
-
-    Returns:
-        Texto limpo, em minúsculas e pronto para correspondência de padrões.
+    O que acontece aqui:
+    - Padroniza acentos com Unicode NFC (evita diferenças invisíveis de teclado).
+    - Joga tudo para minúsculas.
+    - Tira pontuação sobrando (! ? . , ; :), mantendo acentos e hífens internos.
+    - Remove espaços extras no começo, meio e fim.
     """
     if not text:
         return ""
@@ -222,16 +209,10 @@ def normalize_text(text: str) -> str:
 
 
 def strip_accents(text: str) -> str:
-    """Remove diacríticos/acentos de uma string usando decomposição Unicode NFD.
+    """Remove os acentos de uma string (útil para checar comandos como 'ate logo').
 
-    Útil para comparações tolerantes a digitação sem acento (ex.: comandos de saída
-    como "até logo" vs. "ate logo"), sem afetar a exibição ao usuário.
-
-    Args:
-        text: Texto de entrada.
-
-    Returns:
-        Texto sem acentos.
+    A técnica é clássica no Python: decompõe a letra e o acento com NFD e
+    descarta só as marcas combinantes (categoria 'Mn').
     """
     decomposed = unicodedata.normalize("NFD", text)
     return "".join(
@@ -240,16 +221,10 @@ def strip_accents(text: str) -> str:
 
 
 def clean_fragment(fragment: str) -> str:
-    """Limpa um trecho capturado por regex antes de inseri-lo na resposta.
+    """Dá uma limpeza rápida no trecho capturado antes de encaixá-lo na resposta.
 
-    Remove espaços extras e pontuação residual nas extremidades sem alterar
-    o conteúdo léxico principal nem remover acentos.
-
-    Args:
-        fragment: Trecho capturado por um grupo de expressão regular.
-
-    Returns:
-        Trecho limpo e padronizado.
+    Assim a gente evita devolver pontuação sobrando ou espaços duplos no meio
+    da frase montada pela ATENA.
     """
     if not fragment:
         return ""
@@ -260,36 +235,23 @@ def clean_fragment(fragment: str) -> str:
 
 
 def tokenize(text: str) -> list[str]:
-    """Divide um texto normalizado em tokens de palavras.
-
-    Args:
-        text: Texto a ser tokenizado.
-
-    Returns:
-        Lista de palavras extraídas do texto.
-    """
+    """Separa o texto já normalizado em uma lista de palavras."""
     cleaned = normalize_text(text)
     return cleaned.split() if cleaned else []
 
 
 def reflect(fragment: str) -> str:
-    """Aplica inversão de pronomes e verbos em passada única.
+    """Inverte pronomes e verbos em uma única passada pela string.
 
-    Converte declarações da 1ª pessoa para a 2ª/3ª pessoa (e vice-versa)
-    de acordo com o dicionário ``REFLECTIONS``. Como ``re.sub`` percorre a
-    string da esquerda para a direita sem reavaliar trechos já substituídos,
-    inversões simétricas como ``"eu" <-> "você"`` ou ``"meu" <-> "seu"``
-    jamais se sobrescrevem.
+    Por que em passada única?
+    Se a gente fizesse vários `.replace()` um atrás do outro, trocar "eu" por
+    "você" e logo depois trocar "você" por "eu" acabaria desfazendo a primeira
+    troca! Com `re.sub` usando uma função de callback, cada trecho é visitado
+    uma única vez da esquerda para a direita — zero sobrescrita.
 
     Exemplo:
-        >>> reflect("eu sou seu amigo e você é meu")
-        'você é meu amigo e eu sou seu'
-
-    Args:
-        fragment: Trecho capturado da fala do usuário.
-
-    Returns:
-        Trecho com pronomes e verbos refletidos em português.
+        >>> reflect("eu sou seu aluno e você é meu")
+        'você é meu aluno e eu sou seu'
     """
     cleaned = clean_fragment(fragment)
     if not cleaned:

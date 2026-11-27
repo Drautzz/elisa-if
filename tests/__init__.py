@@ -1,1 +1,1 @@
-"""Pacote de testes automatizados do chatbot ELIZA."""
+"""Pacote com os testes automatizados da ATENA."""

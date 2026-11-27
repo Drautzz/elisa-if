@@ -1,19 +1,17 @@
-"""Regras de correspondência e heurísticas da ATENA — Mentora de Estudos para o ENEM.
+"""Base de regras e respostas da ATENA — Mentora de Estudos para o ENEM.
 
-Este módulo adapta o algoritmo clássico *SCRIPT* de Joseph Weizenbaum (1966)
-para o domínio de **mentoria e orientação de estudos focada no ENEM (Exame
-Nacional do Ensino Médio)**.
+Aqui fica o "cérebro" conversacional do projeto, inspirado no script original
+do ELIZA (Joseph Weizenbaum, 1966), mas todo voltado para quem está se
+preparando para o ENEM.
 
-Como funciona o sistema de prioridades:
-- Regras com maior valor numérico em ``priority`` são avaliadas primeiro.
-- Declarações diretas de bloqueio com captura e reflexão de pronomes
-  (como "não consigo ...", "não entendo ...", "tenho dificuldade em ...") e
-  tópicos específicos do ENEM (Proposta de Intervenção, Repertório
-  Sociocultural, TRI, Competências da Redação, Revisão Espaçada, Gestão de
-  Tempo, Áreas do Conhecimento e Bloqueios de Estudo) têm precedência sobre
-  padrões genéricos (como "eu estou", "meu/minha" ou respostas curtas).
-- Regras marcadas com ``memorize=True`` armazenam tópicos relevantes na memória
-  da sessão para que a mentora possa retomá-los em momentos de *fallback*.
+Como as prioridades funcionam na prática:
+- Quanto maior o número em `priority`, mais cedo a regra é testada.
+- Bloqueios diretos com captura de frase ("não consigo...", "não entendo...",
+  "tenho dificuldade em...") e temas bem específicos do ENEM (Proposta de
+  Intervenção, Repertório, TRI, Redação, Revisão Espaçada, etc.) vêm antes de
+  padrões mais soltos como "eu estou" ou "sim"/"não".
+- Quando uma regra tem `memorize=True`, a ATENA guarda um gancho sobre aquele
+  assunto para retomar depois caso o estudante mande alguma frase sem padrão claro.
 """
 
 from __future__ import annotations
@@ -24,17 +22,11 @@ import re
 
 @dataclass(frozen=True)
 class Rule:
-    """Representa uma regra de correspondência e geração de resposta da mentora.
+    """Molde imutável de uma regra de conversa da ATENA.
 
-    Attributes:
-        name: Identificador único e descritivo da regra.
-        priority: Peso de precedência (maior número = avaliado primeiro).
-        keywords: Palavras-chave representativas associadas à regra.
-        pattern: Expressão regular compilada aplicada sobre o texto normalizado.
-        responses: Tupla de templates de resposta; pode conter ``{0}``, ``{1}``,
-            preenchidos com os grupos capturados já refletidos.
-        memorize: Se ``True``, gera um lembrete de tópico na memória da conversa.
-        memory_templates: Templates usados para retomar o tópico posteriormente.
+    Cada regra junta: um nome fácil de identificar, o peso de prioridade,
+    palavras-chave de referência, a regex compilada, as variações de resposta
+    (com {0}, {1}... quando há captura) e, se fizer sentido, frases para memória.
     """
 
     name: str
@@ -47,16 +39,19 @@ class Rule:
 
 
 def _compile(pattern: str) -> re.Pattern[str]:
-    """Compila uma regex com suporte completo a Unicode e case-insensitive."""
+    """Atalho para compilar todas as regex já aceitando acentos e ignorando maiúsculas."""
     return re.compile(pattern, flags=re.IGNORECASE | re.UNICODE)
 
 
-# Conjunto de 38 regras temáticas de mentoria para o ENEM ordenadas pelo motor
-# por `priority` decrescente na inicialização.
+# Nossas 41 regras voltadas para a rotina do ENEM.
+# Mesmo organizadas por blocos aqui embaixo, o motor ordena tudo por `priority`
+# na hora que a ATENA é inicializada.
 RULES: tuple[Rule, ...] = (
     # ------------------------------------------------------------------
-    # TIER 1: Saudação isolada e bloqueios diretos com reflexão (91 - 98)
+    # BLOCO 1: Saudação isolada e bloqueios diretos com reflexão (91 - 98)
     # ------------------------------------------------------------------
+    # Obs.: a saudação usa ^ e $ de propósito — assim "oi!" ativa saudação,
+    # mas "oi, estou travado na redação" pula direto para a regra de redação.
     Rule(
         name="saudacao",
         priority=98,
@@ -128,7 +123,9 @@ RULES: tuple[Rule, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
-    # TIER 2: Redação do ENEM (86 - 90)
+    # BLOCO 2: Tudo sobre Redação do ENEM (86 - 90)
+    # Os subtemas (intervenção, repertório, competências, tese) têm peso
+    # maior que "redação" genérico para dar respostas bem mais certeiras.
     # ------------------------------------------------------------------
     Rule(
         name="redacao_intervencao",
@@ -219,7 +216,8 @@ RULES: tuple[Rule, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
-    # TIER 3: Estratégias e Rotina do ENEM (85 - 89)
+    # BLOCO 3: Estratégia de prova e rotina de estudos (84 - 89)
+    # TRI, revisão espaçada, tempo de prova, simulados e cronograma.
     # ------------------------------------------------------------------
     Rule(
         name="tri_sistema_nota",
@@ -315,7 +313,8 @@ RULES: tuple[Rule, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
-    # TIER 4: As 4 Áreas do Conhecimento do ENEM (84)
+    # BLOCO 4: As 4 grandes áreas do conhecimento cobradas no ENEM (84)
+    # Matemática, Natureza, Humanas e Linguagens.
     # ------------------------------------------------------------------
     Rule(
         name="matematica",
@@ -399,7 +398,9 @@ RULES: tuple[Rule, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
-    # TIER 5: Dificuldades, Bloqueios Emocionais e Metas (78 - 83)
+    # BLOCO 5: Lado emocional, travas de estudo e objetivo de curso (78 - 86)
+    # Procrastinação, ansiedade e cansaço ficam um pouco acima de "rotina"
+    # porque, se o aluno diz estar exausto, acolher isso vem primeiro.
     # ------------------------------------------------------------------
     Rule(
         name="procrastinacao",
@@ -507,7 +508,8 @@ RULES: tuple[Rule, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
-    # TIER 6: Reflexões pessoais, generalizações e causalidade (66 - 75)
+    # BLOCO 6: Reflexões pessoais, exageros ("sempre"/"nunca") e porquês (66 - 74)
+    # Aqui a reflexão de pronomes brilha bastante devolvendo a fala do aluno.
     # ------------------------------------------------------------------
     Rule(
         name="eu_sinto",
@@ -603,7 +605,8 @@ RULES: tuple[Rule, ...] = (
         ),
     ),
     # ------------------------------------------------------------------
-    # TIER 7: Padrões amplos com reflexão de pronomes e fechamento (15 - 60)
+    # BLOCO 7: Padrões mais amplos e respostas curtas (15 - 58)
+    # Só entram em cena se nenhum tema específico do ENEM tiver casado antes.
     # ------------------------------------------------------------------
     Rule(
         name="eu_estou",
@@ -741,7 +744,8 @@ RULES: tuple[Rule, ...] = (
     ),
 )
 
-# Respostas neutras (fallback) contextualizadas ao universo do ENEM e vestibular.
+# Quando nada casa e a memória está vazia, puxamos uma dessas perguntas neutras
+# para manter o papo vivo dentro do contexto do ENEM.
 FALLBACK_RESPONSES: tuple[str, ...] = (
     "Interessante! Como isso se conecta com a sua rotina de preparação para o ENEM?",
     "Pode me contar um pouco mais? Quero entender melhor como isso impacta seus estudos.",
@@ -752,14 +756,14 @@ FALLBACK_RESPONSES: tuple[str, ...] = (
     "Quer que a gente foque isso em estratégia de prova, organização do cronograma ou prática de questões?",
 )
 
-# Respostas gentis quando o estudante pressiona Enter sem digitar texto válido.
+# Se o estudante só apertar Enter sem digitar nada, a ATENA responde de boa.
 EMPTY_INPUT_RESPONSES: tuple[str, ...] = (
     "Não recebi nenhuma mensagem. Pode me contar sua dúvida sobre redação, matérias ou rotina do ENEM!",
     "Tudo bem pensar um pouco. Quando quiser, escreva qual desafio dos estudos você quer destravar agora.",
     "Estou por aqui! Quer conversar sobre cronograma, redação, simulados ou alguma matéria do ENEM?",
 )
 
-# Mensagens de despedida motivacionais para encerrar a sessão de mentoria.
+# Frases de encerramento usadas quando o aluno digita "sair", "tchau" ou dá Ctrl+C.
 FAREWELL_RESPONSES: tuple[str, ...] = (
     "Ótima conversa! Bons estudos, mantenha a constância e conte comigo sempre que precisar ajustar sua rota para o ENEM!",
     "Encerramos nossa mentoria por hoje. Foco no processo, descanso de qualidade e excelente preparação para o ENEM!",

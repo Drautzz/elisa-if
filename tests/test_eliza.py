@@ -1,12 +1,11 @@
-"""Suíte de testes automatizados para a ATENA — Mentora de Estudos para o ENEM.
+"""Testes automatizados da ATENA — Mentora de Estudos para o ENEM.
 
-Cobre:
-- Normalização e limpeza de strings preservando acentuação do português.
-- Reflexão/inversão de pronomes e verbos em passada única (sem sobrescrita encadeada).
-- Regras temáticas do ENEM (Redação, 4 Áreas do Conhecimento, Rotina/Estratégia e
-  Bloqueios), grupos de captura e precedência por prioridade de palavras-chave.
-- Fluxo de conversa, variação anti-repetição, memória de tópicos, fallbacks do
-  vestibular, entradas vazias, comandos de saída e tratamento de interrupções na CLI.
+Aqui a gente garante que cada pedacinho do projeto funciona direito antes de
+entregar ou mexer em qualquer regra:
+- limpeza de texto mantendo os acentos do português;
+- inversão de pronomes e verbos em passada única (sem um atropelar o outro);
+- precedência de prioridades entre as regras do ENEM;
+- memória da conversa, fallbacks, entradas vazias e o loop de terminal.
 """
 
 from __future__ import annotations
@@ -21,26 +20,30 @@ from src.text_processor import normalize_text, reflect, strip_accents, tokenize
 
 
 class TestTextProcessor(unittest.TestCase):
-    """Testes para normalização de texto e reflexão de pronomes/verbos."""
+    """Confere se a limpeza de strings e a reflexão de pronomes estão redondinhas."""
 
     def test_normalize_preserves_portuguese_accents_and_cleans_punctuation(self) -> None:
+        # Testa uma frase cheia de espaços extras, maiúsculas, pontuação e acentos.
         raw = "  Olá!! Redação do ENEM: revisão espaçada, matemática e ciências...  "
         expected = "olá redação do enem revisão espaçada matemática e ciências"
         self.assertEqual(normalize_text(raw), expected)
 
     def test_normalize_handles_decomposed_unicode_nfd(self) -> None:
+        # Garante que acentos separados (NFD, comuns no macOS) virem NFC bonitinho.
         decomposed = unicodedata.normalize("NFD", "Redação, intervenção e revisão!")
         result = normalize_text(decomposed)
         self.assertEqual(result, "redação intervenção e revisão")
         self.assertEqual(result, unicodedata.normalize("NFC", result))
 
     def test_normalize_preserves_intra_word_hyphen_and_removes_stray_hyphens(self) -> None:
+        # Hífens dentro de palavras ("sinto-me", "texto-base") ficam; os soltos somem.
         self.assertEqual(
             normalize_text("Sinto-me -- sem foco no texto-base - hoje!"),
             "sinto-me sem foco no texto-base hoje",
         )
 
     def test_normalize_empty_and_punctuation_only(self) -> None:
+        # Entradas vazias ou só com sinais não podem quebrar nada.
         self.assertEqual(normalize_text(""), "")
         self.assertEqual(normalize_text("   \t\n  "), "")
         self.assertEqual(normalize_text("...!!!???"), "")
@@ -56,6 +59,7 @@ class TestTextProcessor(unittest.TestCase):
         self.assertEqual(tokenize("   "), [])
 
     def test_reflect_bidirectional_pronouns_and_verbs(self) -> None:
+        # Confere os pares principais nos dois sentidos (1ª <-> 2ª/3ª pessoa).
         cases = {
             "eu": "você",
             "você": "eu",
@@ -83,6 +87,8 @@ class TestTextProcessor(unittest.TestCase):
                 self.assertEqual(reflect(source), expected)
 
     def test_reflect_single_pass_prevents_chained_overwrites(self) -> None:
+        # Teste chave: se a troca não fosse em passada única, "eu" viraria "você"
+        # e depois voltaria para "eu" na mesma frase.
         sentence = "eu sou seu aluno e você é meu"
         self.assertEqual(reflect(sentence), "você é meu aluno e eu sou seu")
 
@@ -96,6 +102,7 @@ class TestTextProcessor(unittest.TestCase):
         )
 
     def test_reflect_preserves_non_mapped_accented_words(self) -> None:
+        # Palavras fora do dicionário (como "conclusão" e "redação") continuam intactas.
         self.assertEqual(
             reflect("eu não consigo fazer a conclusão da minha redação"),
             "você não consegue fazer a conclusão da sua redação",
@@ -103,9 +110,10 @@ class TestTextProcessor(unittest.TestCase):
 
 
 class TestEnemRulesAndPriority(unittest.TestCase):
-    """Testes para as regras temáticas do ENEM, regex e precedência."""
+    """Valida a base de regras do ENEM e se a prioridade está respeitando a ordem certa."""
 
     def test_minimum_rule_count_and_response_variety(self) -> None:
+        # Confere o requisito mínimo de 25 regras e múltiplas variações por regra.
         self.assertGreaterEqual(len(RULES), 25)
         for rule in RULES:
             with self.subTest(rule=rule.name):
@@ -116,6 +124,7 @@ class TestEnemRulesAndPriority(unittest.TestCase):
                 )
 
     def test_rules_are_sorted_by_descending_priority(self) -> None:
+        # Garante que o motor realmente ordena da maior prioridade para a menor.
         bot = Eliza(rng=random.Random(42))
         priorities = [rule.priority for rule in bot.rules]
         self.assertEqual(priorities, sorted(priorities, reverse=True))
@@ -123,29 +132,31 @@ class TestEnemRulesAndPriority(unittest.TestCase):
     def test_enem_domains_and_priority_precedence(self) -> None:
         bot = Eliza(rng=random.Random(42))
 
+        # Cada frase abaixo mistura várias palavras-chave de propósito, para testar
+        # se a regra mais específica/prioritária é a que ganha.
         precedence_cases = [
-            # Bloqueios diretos com captura têm precedência sobre temas amplos
+            # Bloqueios diretos com captura vencem menções amplas
             ("Eu não consigo fazer a conclusão da minha redação", "nao_consigo"),
             ("Eu não entendo a fórmula de estequiometria", "nao_entendo"),
             ("Eu tenho dificuldade em matemática básica", "tenho_dificuldade"),
-            # Redação (subtemas específicos vencem "redação" genérico e "eu estou")
+            # Redação (assuntos específicos vencem "redação" genérico e "eu estou")
             ("Estou em dúvida sobre a proposta de intervenção na minha redação", "redacao_intervencao"),
             ("Quero melhorar meu repertório sociocultural na redação", "redacao_repertorio"),
             ("Como funciona a nota das 5 competências da redação?", "redacao_competencias"),
             ("Como montar a tese e os argumentos da introdução?", "redacao_tese_tema"),
             ("Preciso treinar mais redação dissertativa toda semana", "redacao_geral"),
-            # Rotina e Estratégia
+            # Rotina e estratégia de prova
             ("Como a TRI calcula minha nota no ENEM?", "tri_sistema_nota"),
             ("Quero usar revisão espaçada e caderno de erros", "revisao_espacada"),
             ("Fico sem tempo no dia da prova para passar o gabarito", "gestao_tempo_prova"),
             ("Estou fazendo simulados e provas antigas todo sábado", "simulados_provas_antigas"),
             ("Preciso montar um cronograma de estudos realista", "cronograma_rotina"),
-            # As 4 Áreas do Conhecimento
+            # As 4 grandes áreas do ENEM
             ("Estou errando muito em Matemática e geometria", "matematica"),
             ("Física e Química em Ciências da Natureza estão pesadas", "ciencias_natureza"),
             ("História e Geografia de Ciências Humanas são extensas", "ciencias_humanas"),
             ("Interpretação de texto em Linguagens me cansa", "linguagens"),
-            # Dificuldades e Bloqueios
+            # Dificuldades, cansaço, foco e metas
             ("Estou procrastinando muito no celular hoje", "procrastinacao"),
             ("Estou com muita ansiedade pré-prova e medo de dar branco", "ansiedade_pre_prova"),
             ("Estou muito cansado e exausto dessa rotina", "cansaco_estudos"),
@@ -161,10 +172,10 @@ class TestEnemRulesAndPriority(unittest.TestCase):
                 self.assertFalse(result.used_fallback)
 
     def test_greeting_only_matches_standalone_greeting(self) -> None:
+        # "Olá!" sozinho dá saudação; "Olá, quero melhorar meu cronograma" já vai direto ao tema.
         bot = Eliza(rng=random.Random(42))
         self.assertEqual(bot.analyze("Olá!").rule_name, "saudacao")
         self.assertEqual(bot.analyze("Bom dia, Atena!").rule_name, "saudacao")
-        # Saudação seguida de dúvida real deve acionar o tema do ENEM.
         self.assertEqual(
             bot.analyze("Olá, quero melhorar meu cronograma de estudos").rule_name,
             "cronograma_rotina",
@@ -172,9 +183,10 @@ class TestEnemRulesAndPriority(unittest.TestCase):
 
 
 class TestElizaEnemEngineAndChatFlow(unittest.TestCase):
-    """Testes do motor de mentoria, reflexão em resposta, memória e loop CLI."""
+    """Testa o fluxo real de resposta, memória, anti-repetição e o loop de chat."""
 
     def test_capture_group_and_pronoun_reflection_on_redacao_blocker(self) -> None:
+        # Confere se "minha redação" vira "sua redação" dentro da resposta montada.
         bot = Eliza(rng=random.Random(7))
         result = bot.analyze("eu não consigo fazer a conclusão da minha redação")
         self.assertEqual(result.rule_name, "nao_consigo")
@@ -196,6 +208,7 @@ class TestElizaEnemEngineAndChatFlow(unittest.TestCase):
         self.assertIn("que eu não te entendo", result.response)
 
     def test_avoids_immediate_repetition_for_same_rule(self) -> None:
+        # Chamando a mesma pergunta 10 vezes seguidas, nunca pode sair a mesma frase em sequência.
         bot = Eliza(rng=random.Random(123))
         previous = bot.respond("Como funciona a TRI?")
         for _ in range(10):
@@ -212,6 +225,7 @@ class TestElizaEnemEngineAndChatFlow(unittest.TestCase):
                 self.assertTrue(result.used_fallback)
 
     def test_fallback_when_no_rule_and_no_memory(self) -> None:
+        # Frase aleatória sem palavra-chave e com memória vazia cai no fallback do ENEM.
         bot = Eliza(rng=random.Random(10))
         result = bot.analyze("nuvem azul flutuando na janela")
         self.assertTrue(result.used_fallback)
@@ -219,6 +233,8 @@ class TestElizaEnemEngineAndChatFlow(unittest.TestCase):
         self.assertIn(result.response, FALLBACK_RESPONSES)
 
     def test_memory_recall_on_unmatched_followup(self) -> None:
+        # Primeiro falamos de TRI (que ativa memória), depois mandamos algo neutro
+        # para ver a ATENA puxando o assunto da TRI de volta.
         bot = Eliza(rng=random.Random(10))
         first = bot.analyze("Como a TRI funciona nas questões fáceis?")
         self.assertEqual(first.rule_name, "tri_sistema_nota")
@@ -229,11 +245,13 @@ class TestElizaEnemEngineAndChatFlow(unittest.TestCase):
         self.assertEqual(followup.rule_name, "__memory__")
         self.assertIn("tri", followup.response.lower())
 
+        # Esvaziou a memória? Na próxima frase neutra ela vai para o fallback padrão.
         after_memory = bot.analyze("outra frase neutra qualquer")
         self.assertFalse(after_memory.used_memory)
         self.assertIn(after_memory.response, FALLBACK_RESPONSES)
 
     def test_exit_commands_detection(self) -> None:
+        # Comandos isolados encerram o chat; frases que só contêm "sair" no meio, não.
         bot = Eliza()
         for cmd in ("sair", "SAIR!", "tchau", "exit", "quit", "Até logo", "ate logo"):
             with self.subTest(cmd=cmd):
@@ -243,6 +261,7 @@ class TestElizaEnemEngineAndChatFlow(unittest.TestCase):
         self.assertFalse(bot.is_exit_command("Estou estudando redação"))
 
     def test_run_chat_handles_empty_conversation_and_exit(self) -> None:
+        # Simula um papo curtinho injetando entradas prontas no lugar do teclado.
         inputs = iter(["", "Olá", "Quero melhorar na redação", "sair"])
         outputs: list[str] = []
 
@@ -260,6 +279,7 @@ class TestElizaEnemEngineAndChatFlow(unittest.TestCase):
         )
 
     def test_run_chat_handles_keyboard_interrupt_gracefully(self) -> None:
+        # Simula Ctrl+C e confere se o programa se despede sem estourar exceção.
         outputs: list[str] = []
 
         def raise_ctrl_c(_prompt: str) -> str:
@@ -277,6 +297,7 @@ class TestElizaEnemEngineAndChatFlow(unittest.TestCase):
         )
 
     def test_run_chat_handles_eof_gracefully(self) -> None:
+        # Simula fim de entrada (Ctrl+D / pipe fechado) e verifica saída limpa.
         outputs: list[str] = []
 
         def raise_eof(_prompt: str) -> str:

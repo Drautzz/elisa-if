@@ -257,8 +257,8 @@ def run_chat(
 
     output_fn(_format_banner(color_enabled))
     output_fn(
-        f"\n{eliza_label} Olá! Eu sou a ATENA, sua mentora de estudos para o ENEM. "
-        "Qual é o seu maior foco ou desafio na preparação hoje?\n"
+        f"\n{eliza_label} Fala, estudante! Eu sou a ATENA, sua mentora de alta performance para o ENEM. "
+        "Papo reto: qual é o maior gargalo que a gente vai destruir nos seus estudos hoje?\n"
     )
 
     while True:

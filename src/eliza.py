@@ -31,21 +31,8 @@ from src.rules import (
 )
 from src.text_processor import normalize_text, reflect, strip_accents
 
-# Palavras/expressões que encerram a conversa (checamos tudo sem acento e em minúsculas).
-EXIT_COMMANDS: frozenset[str] = frozenset(
-    {
-        "sair",
-        "tchau",
-        "adeus",
-        "ate logo",
-        "ate mais",
-        "encerrar",
-        "fim",
-        "exit",
-        "quit",
-        "bye",
-    }
-)
+# Comando único que encerra a conversa (checado sem acento e em minúsculas).
+EXIT_COMMANDS: frozenset[str] = frozenset({"encerrar programa"})
 
 # Códigos ANSI simples para dar uma corzinha no terminal quando ele suportar.
 _ANSI_RESET = "\033[0m"
@@ -224,7 +211,7 @@ def _format_banner(use_color: bool) -> str:
         "  ou bloqueios de estudo. Usa regex, prioridade e reflexão de pronomes."
     )
     instructions = (
-        "  Comandos para encerrar: sair | tchau | exit | quit | Ctrl+C"
+        "  Para encerrar o chat, digite: encerrar programa (ou pressione Ctrl+C)"
     )
     if use_color:
         return (

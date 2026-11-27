@@ -54,7 +54,7 @@ O conjunto de regras (`src/rules.py`) reúne **38+ padrões priorizados** cobrin
 python main.py
 ```
 
-Durante a conversa, digite livremente suas dúvidas ou dificuldades de estudo em português e pressione `Enter`. Para encerrar a sessão, digite `sair`, `tchau`, `exit`, `quit` (ou pressione `Ctrl+C`).
+Durante a conversa, digite livremente suas dúvidas ou dificuldades de estudo em português e pressione `Enter`. Para encerrar a sessão, digite `encerrar programa` (ou pressione `Ctrl+C`).
 
 ### Executar os testes automatizados
 
@@ -71,7 +71,7 @@ python -m unittest discover -s tests -v
   ATENA — Mentora de Estudos para o ENEM (Inspirada no ELIZA)
   Converse sobre Redação, áreas do ENEM, TRI, simulados, cronograma
   ou bloqueios de estudo. Usa regex, prioridade e reflexão de pronomes.
-  Comandos para encerrar: sair | tchau | exit | quit | Ctrl+C
+  Para encerrar o chat, digite: encerrar programa (ou pressione Ctrl+C)
 ======================================================================
 
 ATENA     > Olá! Eu sou a ATENA, sua mentora de estudos para o ENEM. Qual é o seu maior foco ou desafio na preparação hoje?
@@ -94,7 +94,7 @@ ATENA     > A procrastinação geralmente aparece quando a tarefa parece grande 
 Estudante > Hoje choveu o dia inteiro aqui.
 ATENA     > Há pouco você comentou que não consegue fazer a conclusão da sua redação. Já pensou em uma estratégia específica para destravar isso nesta semana?
 
-Estudante > tchau
+Estudante > encerrar programa
 ATENA     > Ótima conversa! Bons estudos, mantenha a constância e conte comigo sempre que precisar ajustar sua rota para o ENEM!
 ```
 

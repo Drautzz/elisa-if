@@ -251,18 +251,19 @@ class TestElizaEnemEngineAndChatFlow(unittest.TestCase):
         self.assertIn(after_memory.response, FALLBACK_RESPONSES)
 
     def test_exit_commands_detection(self) -> None:
-        # Comandos isolados encerram o chat; frases que só contêm "sair" no meio, não.
+        # Apenas "encerrar programa" (independente de maiúsculas/pontuação) encerra o chat.
         bot = Eliza()
-        for cmd in ("sair", "SAIR!", "tchau", "exit", "quit", "Até logo", "ate logo"):
+        for cmd in ("encerrar programa", "ENCERRAR PROGRAMA!", "  Encerrar   programa  "):
             with self.subTest(cmd=cmd):
                 self.assertTrue(bot.is_exit_command(cmd))
 
-        self.assertFalse(bot.is_exit_command("Não quero sair do meu cronograma"))
-        self.assertFalse(bot.is_exit_command("Estou estudando redação"))
+        for non_cmd in ("sair", "tchau", "exit", "quit", "encerrar", "Não quero encerrar programa agora"):
+            with self.subTest(non_cmd=non_cmd):
+                self.assertFalse(bot.is_exit_command(non_cmd))
 
     def test_run_chat_handles_empty_conversation_and_exit(self) -> None:
         # Simula um papo curtinho injetando entradas prontas no lugar do teclado.
-        inputs = iter(["", "Olá", "Quero melhorar na redação", "sair"])
+        inputs = iter(["", "Olá", "Quero melhorar na redação", "encerrar programa"])
         outputs: list[str] = []
 
         run_chat(

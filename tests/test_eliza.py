@@ -145,6 +145,8 @@ class TestEnemRulesAndPriority(unittest.TestCase):
             ("Quero melhorar meu repertório sociocultural na redação", "redacao_repertorio"),
             ("Como funciona a nota das 5 competências da redação?", "redacao_competencias"),
             ("Como montar a tese e os argumentos da introdução?", "redacao_tese_tema"),
+            ("Li os textos motivadores por 5 minutos", "duracao_tempo_estudo"),
+            ("Eu sempre faço rascunho antes de passar a limpo", "rascunho_e_textos_motivadores"),
             ("Preciso treinar mais redação dissertativa toda semana", "redacao_geral"),
             # Rotina e estratégia de prova
             ("Como a TRI calcula minha nota no ENEM?", "tri_sistema_nota"),

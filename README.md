@@ -69,9 +69,7 @@ python -m unittest discover -s tests -v
 ```text
 ======================================================================
   ATENA — Mentora de Estudos para o ENEM (Inspirada no ELIZA)
-  Converse sobre Redação, áreas do ENEM, TRI, simulados, cronograma
-  ou bloqueios de estudo. Usa regex, prioridade e reflexão de pronomes.
-  Para encerrar o chat, digite: encerrar programa (ou pressione Ctrl+C)
+  Para encerrar o programa, digite: encerrar programa
 ======================================================================
 
 ATENA     > Olá! Eu sou a ATENA, sua mentora de estudos para o ENEM. Qual é o seu maior foco ou desafio na preparação hoje?

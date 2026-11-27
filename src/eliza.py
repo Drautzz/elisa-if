@@ -203,25 +203,20 @@ def _format_label(label: str, color: str, use_color: bool) -> str:
 
 
 def _format_banner(use_color: bool) -> str:
-    """Monta o cabeçalho de abertura com as instruções rápidas para o estudante."""
+    """Monta o cabeçalho de abertura com o título e o comando para encerrar."""
     border = "=" * 70
     title = "  ATENA — Mentora de Estudos para o ENEM (Inspirada no ELIZA)"
-    subtitle = (
-        "  Converse sobre Redação, áreas do ENEM, TRI, simulados, cronograma\n"
-        "  ou bloqueios de estudo. Usa regex, prioridade e reflexão de pronomes."
-    )
     instructions = (
-        "  Para encerrar o chat, digite: encerrar programa (ou pressione Ctrl+C)"
+        "  Para encerrar o programa, digite: encerrar programa"
     )
     if use_color:
         return (
             f"{_ANSI_CYAN}{border}{_ANSI_RESET}\n"
             f"{_ANSI_BOLD}{_ANSI_CYAN}{title}{_ANSI_RESET}\n"
-            f"{_ANSI_DIM}{subtitle}{_ANSI_RESET}\n"
             f"{_ANSI_DIM}{instructions}{_ANSI_RESET}\n"
             f"{_ANSI_CYAN}{border}{_ANSI_RESET}"
         )
-    return f"{border}\n{title}\n{subtitle}\n{instructions}\n{border}"
+    return f"{border}\n{title}\n{instructions}\n{border}"
 
 
 def run_chat(

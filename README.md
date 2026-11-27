@@ -54,7 +54,7 @@ O conjunto de regras (`src/rules.py`) reúne **38+ padrões priorizados** cobrin
 python main.py
 ```
 
-Durante a conversa, digite livremente suas dúvidas ou dificuldades de estudo em português e pressione `Enter`. Para encerrar a sessão, digite `encerrar programa` (ou pressione `Ctrl+C`).
+Durante a conversa, digite livremente suas dúvidas ou dificuldades de estudo em português e pressione `Enter`. Para encerrar a sessão, digite `sair`, `tchau`, `exit`, `quit`, `encerrar programa` (ou pressione `Ctrl+C`).
 
 ### Executar os testes automatizados
 
@@ -69,7 +69,7 @@ python -m unittest discover -s tests -v
 ```text
 ======================================================================
   ATENA — Mentora de Estudos para o ENEM (Inspirada no ELIZA)
-  Para encerrar o programa, digite: encerrar programa
+  Comandos para encerrar: sair | tchau | exit | quit | encerrar programa | Ctrl+C
 ======================================================================
 
 ATENA     > Olá! Eu sou a ATENA, sua mentora de estudos para o ENEM. Qual é o seu maior foco ou desafio na preparação hoje?

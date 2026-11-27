@@ -31,8 +31,22 @@ from src.rules import (
 )
 from src.text_processor import normalize_text, reflect, strip_accents
 
-# Comando único que encerra a conversa (checado sem acento e em minúsculas).
-EXIT_COMMANDS: frozenset[str] = frozenset({"encerrar programa"})
+# Palavras/expressões que encerram a conversa (checadas sem acento e em minúsculas).
+EXIT_COMMANDS: frozenset[str] = frozenset(
+    {
+        "sair",
+        "tchau",
+        "adeus",
+        "ate logo",
+        "ate mais",
+        "encerrar",
+        "encerrar programa",
+        "fim",
+        "exit",
+        "quit",
+        "bye",
+    }
+)
 
 # Códigos ANSI simples para dar uma corzinha no terminal quando ele suportar.
 _ANSI_RESET = "\033[0m"
@@ -207,7 +221,7 @@ def _format_banner(use_color: bool) -> str:
     border = "=" * 70
     title = "  ATENA — Mentora de Estudos para o ENEM (Inspirada no ELIZA)"
     instructions = (
-        "  Para encerrar o programa, digite: encerrar programa"
+        "  Comandos para encerrar: sair | tchau | exit | quit | encerrar programa | Ctrl+C"
     )
     if use_color:
         return (

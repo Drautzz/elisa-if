@@ -763,7 +763,7 @@ EMPTY_INPUT_RESPONSES: tuple[str, ...] = (
     "Estou por aqui! Quer conversar sobre cronograma, redação, simulados ou alguma matéria do ENEM?",
 )
 
-# Frases de encerramento usadas quando o aluno digita "encerrar programa" ou dá Ctrl+C.
+# Frases de encerramento usadas quando o aluno digita "sair", "tchau", "encerrar programa" ou dá Ctrl+C.
 FAREWELL_RESPONSES: tuple[str, ...] = (
     "Ótima conversa! Bons estudos, mantenha a constância e conte comigo sempre que precisar ajustar sua rota para o ENEM!",
     "Encerramos nossa mentoria por hoje. Foco no processo, descanso de qualidade e excelente preparação para o ENEM!",
